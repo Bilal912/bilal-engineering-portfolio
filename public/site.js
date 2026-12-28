@@ -15,51 +15,6 @@ if (controls && cards.length) {
 }
 
 
-// Reveal off-screen cards once. Leave content visible without motion or observer support.
-const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-if ('IntersectionObserver' in window && !motionPreference.matches) {
-  const targets = [...document.querySelectorAll('.project-card, .skills-grid article, .journey li, .stories article, .migration, .showpiece, .offering')];
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.remove('is-pending');
-      observer.unobserve(entry.target);
-    });
-  }, { threshold: 0.08 });
-  targets.forEach(target => {
-    if (target.getBoundingClientRect().top < window.innerHeight) return;
-    target.classList.add('motion-reveal', 'is-pending');
-    observer.observe(target);
-  });
-  motionPreference.addEventListener('change', event => {
-    if (!event.matches) return;
-    observer.disconnect();
-    targets.forEach(target => target.classList.remove('motion-reveal', 'is-pending'));
-  });
-}
-
-const motionButton = document.querySelector('.art-live[hidden]');
-const diagram = document.querySelector('.scene');
-if (motionButton && diagram) {
-  const syncMotion = () => {
-    motionButton.hidden = motionPreference.matches;
-    motionButton.textContent = document.body.classList.contains('paused') ? 'Play motion' : 'Pause motion';
-  };
-  motionButton.addEventListener('click', () => {
-    document.body.classList.toggle('paused');
-    syncMotion();
-  });
-  syncMotion();
-  motionPreference.addEventListener('change', syncMotion);
-  diagram.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse' || motionPreference.matches || document.body.classList.contains('paused')) return;
-    const rect = diagram.getBoundingClientRect();
-    diagram.style.setProperty('--rx', (0.5 - (e.clientY - rect.top) / rect.height) * 16 + 'deg');
-    diagram.style.setProperty('--ry', ((e.clientX - rect.left) / rect.width - 0.5) * 18 + 'deg');
-  });
-  diagram.addEventListener('pointerleave', () => diagram.removeAttribute('style'));
-}
-
 const galleryControls = document.querySelector('.gallery-controls');
 const pieces = Array.from(document.querySelectorAll('.showpiece'));
 const viewer = document.querySelector('.viewer');
@@ -103,3 +58,94 @@ if (viewer && viewer.showModal) {
     if (event.key === 'ArrowRight') show(index + 1);
   });
 }
+
+// Motion enhances the rendered document. No content waits for JavaScript to appear.
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+const motionButton = document.querySelector('.art-live');
+const diagram = document.querySelector('.scene');
+const chapter = document.querySelector('.walkthrough');
+const steps = [...document.querySelectorAll('.steps article')];
+const phase = chapter.querySelector('.phase');
+const progress = document.querySelector('.read-progress');
+const identity = document.querySelector('.identity');
+const body = document.body;
+const clamp = value => Math.min(1, Math.max(0, value));
+let frame = 0;
+let active = -1;
+let paused = false;
+try { paused = localStorage.getItem('portfolio-motion') === 'paused'; } catch {}
+const enabled = () => !motionPreference.matches && !paused;
+
+function paintScroll() {
+  frame = 0;
+  if (!enabled()) return;
+  const height = window.innerHeight;
+  const maxScroll = document.documentElement.scrollHeight - height;
+  const bounds = chapter.getBoundingClientRect();
+  const nearby = bounds.top < height && bounds.bottom > 0;
+  const positions = nearby ? steps.map(step => step.getBoundingClientRect()) : [];
+  progress.style.transform = 'scaleX(' + clamp(window.scrollY / Math.max(1, maxScroll)) + ')';
+  if (window.scrollY < height + 800) {
+    identity.style.setProperty('--turn', Math.min(200, window.scrollY * .26) + 'deg');
+    identity.style.setProperty('--drift', Math.min(75, window.scrollY * .12) + 'px');
+  }
+  if (!nearby) return;
+  const focus = height * (window.innerWidth <= 760 ? .72 : .53);
+  let current = 0;
+  positions.forEach((box, i) => { if (box.top <= focus) current = i; });
+  const fraction = clamp((focus - bounds.top) / Math.max(1, bounds.height));
+  chapter.style.setProperty('--route', String(fraction));
+  if (current === active) return;
+  active = current;
+  chapter.dataset.step = String(current);
+  phase.textContent = ['01 / Client','02 / API','03 / Database'][current];
+  steps.forEach((step, i) => step.classList.toggle('current', i === current));
+}
+function requestPaint() {
+  if (enabled() && !frame) frame = requestAnimationFrame(paintScroll);
+}
+
+let fallback;
+function syncMotion() {
+  body.classList.toggle('paused', !enabled());
+  motionButton.hidden = motionPreference.matches;
+  motionButton.textContent = paused ? 'Play motion' : 'Pause motion';
+  if (!enabled()) {
+    active = -1;
+    delete chapter.dataset.step;
+    phase.textContent = 'Client → API → Database';
+    steps.forEach(step => step.classList.remove('current'));
+    diagram.removeAttribute('style');
+    fallback?.disconnect();
+    return;
+  }
+  requestPaint();
+  if (fallback) document.querySelectorAll('.showpiece,.project-card,.offering,.steps article,.skills-grid article,.journey li,.section-heading,.contact-panel').forEach(el => fallback.observe(el));
+}
+if (!CSS.supports('animation-timeline: view()') && 'IntersectionObserver' in window && Element.prototype.animate) {
+  fallback = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting || !enabled()) continue;
+      fallback.unobserve(entry.target);
+      entry.target.animate([{opacity:.38, transform:'translateY(46px) scale(.96)'},{opacity:1, transform:'none'}], {duration:620, easing:'cubic-bezier(.18,.72,.28,1)'});
+    }
+  });
+}
+motionButton.addEventListener('click', () => {
+  paused = !paused;
+  try { localStorage.setItem('portfolio-motion', paused ? 'paused' : 'on'); } catch {}
+  syncMotion();
+});
+motionPreference.addEventListener('change', syncMotion);
+window.addEventListener('scroll', requestPaint, { passive:true });
+window.addEventListener('resize', requestPaint);
+window.addEventListener('pageshow', requestPaint);
+if ('ResizeObserver' in window) new ResizeObserver(requestPaint).observe(body);
+diagram.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || !enabled()) return;
+  const rect = diagram.getBoundingClientRect();
+  diagram.style.setProperty('--rx', (0.5 - (e.clientY - rect.top) / rect.height) * 16 + 'deg');
+  diagram.style.setProperty('--ry', ((e.clientX - rect.left) / rect.width - 0.5) * 18 + 'deg');
+});
+diagram.addEventListener('pointerleave', () => diagram.removeAttribute('style'));
+syncMotion();

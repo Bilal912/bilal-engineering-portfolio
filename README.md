@@ -1,6 +1,6 @@
 # Bilal Tahir · Engineering Portfolio
 
-A responsive, dependency-free portfolio website for backend engineering, cloud infrastructure and technical leadership. It presents five linked GitHub projects, a filterable project gallery and an original service-architecture illustration.
+A responsive, dependency-free portfolio website for backend engineering, cloud infrastructure and technical leadership. It presents nine illustrated projects, five public code examples, a scroll-driven API walkthrough and four freelance services.
 
 ## Run locally
 
@@ -16,6 +16,7 @@ Open http://127.0.0.1:3000. Set `PORT` to change the local port. The generated s
 
 ## Customize
 
+- Edit `src/showcase.js` for the gallery and services. The covers live in `public/work/` and the portrait is `public/bilal.webp`.
 - Edit `src/projects.js` to change project descriptions, links and categories.
 - Edit the page content in `src/build.js`.
 - Edit `public/styles.css` for the responsive design and `public/architecture.svg` for the illustration.
@@ -31,3 +32,9 @@ Relative asset paths support GitHub Pages project URLs. No secrets or external r
 ## Accessibility
 
 The site includes semantic landmarks, keyboard focus styles, a skip link, reduced-motion support and accessible filter states.
+
+## Motion and verification
+
+CSS view timelines reveal cards and draw the career timeline. The client script schedules scroll progress and diagram updates with requestAnimationFrame. Browsers without view timelines use an IntersectionObserver entrance effect. All content is available as static HTML.
+
+After building, check the motion toggle, reduced motion, gallery filters, arrow keys in the cover viewer and the three order processing steps. Test the local server with a narrow screen as well as desktop. The private source copy can run locally without GitHub Pages enabled.

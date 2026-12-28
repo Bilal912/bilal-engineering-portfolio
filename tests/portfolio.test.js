@@ -40,3 +40,14 @@ test('gallery covers, service links and filters are included in the build', asyn
   for (const service of services) assert.ok(html.includes(service.url));
   for (const group of ['gallery-controls', 'code-controls']) assert.ok(html.includes(group));
 });
+
+test('portrait, motion control and three order stages work as static content', async () => {
+  const html = await readFile('dist/index.html', 'utf8');
+  const portrait = await readFile('dist/bilal.webp');
+  assert.equal(portrait.toString('ascii', 8, 12), 'WEBP');
+  assert.match(html, /class="portrait"[^>]+bilal\.webp\?v=/);
+  assert.equal((html.match(/class="art-live"/g) || []).length, 1);
+  assert.equal((html.match(/class="scene"/g) || []).length, 1);
+  assert.match(html, /01 \/ CLIENT[\s\S]+02 \/ NODE.JS[\s\S]+03 \/ MONGODB/);
+  assert.ok(!html.includes('is-pending'));
+});

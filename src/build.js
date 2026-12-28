@@ -61,8 +61,9 @@ const html = `<!doctype html>
     <div class="shell nav">
       <a class="brand" href="#top" aria-label="Bilal Tahir home"><span class="brand-mark">BT</span><span>Bilal Tahir</span></a>
       <nav aria-label="Main navigation"><a href="#work">Work</a><a href="#services">Services</a><a href="#expertise">Expertise</a><a href="#about">About</a></nav>
-      <a class="nav-contact" href="#contact">Get in touch <span aria-hidden="true">↗</span></a>
+      <div class="nav-tools"><button class="art-live" type="button" hidden>Pause motion</button><a class="nav-contact" href="#contact">Contact <span aria-hidden="true">↗</span></a></div>
     </div>
+    <div class="read-progress" aria-hidden="true"></div>
   </header>
   <main id="main">
     <section class="hero shell" id="top" aria-labelledby="hero-title">
@@ -73,9 +74,25 @@ const html = `<!doctype html>
         <div class="hero-actions"><a class="primary" href="#work">Explore my work <span aria-hidden="true">↗</span></a><a class="secondary" href="#services">Work with me <span aria-hidden="true">↗</span></a></div>
         <div class="hero-meta"><span>Node.js</span><span>Cloud &amp; DevOps</span><span>Technical leadership</span></div>
       </div>
-      <div class="hero-art">
-        <div class="scene" aria-hidden="true" data-source="architecture.svg">${readFileSync(new URL("../public/architecture.svg", import.meta.url), "utf8")}</div>
-        <div class="art-caption"><span>FIG 01</span><span>Service architecture</span><button type="button" class="art-live" hidden>Pause motion</button></div>
+      <div class="identity">
+        <div class="radar" aria-hidden="true">
+          <svg viewBox="0 0 500 500" fill="none">
+            <circle cx="250" cy="250" r="242" stroke="#aaa3fc" stroke-opacity=".22"/>
+            <g class="sweep" stroke="#84ece2">
+              <circle cx="250" cy="250" r="232" pathLength="360" stroke-dasharray=".22 1.78" stroke-width="7" opacity=".56"/>
+              <circle cx="250" cy="250" r="242" pathLength="360" stroke-width="3" stroke-dasharray="47 126 8 53 30 96"/>
+              <circle cx="250" cy="8" r="5" fill="#c8fff7"/>
+            </g>
+            <g class="sweep reverse" stroke="#b6a1ff">
+              <circle cx="250" cy="250" r="211" stroke-width="2" stroke-dasharray="144 32 10 32"/>
+              <circle cx="39" cy="250" r="6" fill="#d7c9ff"/>
+              <circle cx="461" cy="250" r="6" fill="#d7c9ff"/>
+            </g>
+          </svg>
+        </div>
+        <img class="portrait" alt="Bilal Tahir" width="1024" height="1024" src="${asset('bilal.webp')}" fetchpriority="high">
+        <span class="satellite first" aria-hidden="true">&lt;/&gt; Node.js</span>
+        <span class="satellite last" aria-hidden="true"><svg width="22" height="18" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M7 17a5 5 0 110-10 6 6 0 0112 2 4 4 0 010 8Z"/></svg> Cloud</span>
       </div>
     </section>
     <section class="section work-section" id="work" aria-labelledby="work-title">
@@ -91,6 +108,21 @@ const html = `<!doctype html>
           <img alt="">
           <div class="viewer-tools"><button type="button" class="prev">← Previous</button><span role="status"></span><button type="button" class="next">Next →</button></div>
         </dialog>
+        <section class="request" aria-labelledby="request-title">
+          <div class="eyebrow">UNDER THE HOOD / NODE.JS</div>
+          <h2 id="request-title">From click to confirmation</h2>
+          <div class="walkthrough">
+            <div class="hero-art">
+              <div class="scene" aria-hidden="true" data-source="architecture.svg">${readFileSync(new URL("../public/architecture.svg", import.meta.url), "utf8")}</div>
+              <div class="art-caption"><span>FIG 01</span><span>Order request</span><span class="phase" aria-hidden="true">Client → API → Database</span></div>
+            </div>
+            <div class="steps">
+              <article><span>01 / CLIENT</span><h3>One order, even after a retry</h3><p>A shopper clicks “Place order” and the connection drops. In my microservices demo, the client can retry with the same idempotency key so the API can recognize the original request.</p></article>
+              <article><span>02 / NODE.JS</span><h3>Protect the API</h3><p>Redis tracks request rates. The service can reject excess traffic before it reaches the inventory database, leaving capacity for other shoppers.</p></article>
+              <article><span>03 / MONGODB</span><h3>Reserve the last item</h3><p>What if two people want the last unit? The inventory service checks stock and reserves it in one atomic operation. Only one request can take that unit.</p><a class="repo-link" href="https://github.com/Bilal912/cloud-native-microservices-platform">Explore the demo ↗</a></article>
+            </div>
+          </div>
+        </section>
         <div class="case-heading"><div class="eyebrow">FIELD NOTES</div><h2>Engineering decisions</h2></div>
         <div class="cases">
           <article class="migration"><div class="eyebrow">GOOGLE CLOUD / MIGRATION</div><strong>13 VMs</strong><h3>Two organizations, one migration effort</h3><p>I moved virtual machines from VPS hosting to Compute Engine. I removed public SSH access, set up IAP tunnels and restricted outbound traffic with VPC firewall rules.</p></article>
