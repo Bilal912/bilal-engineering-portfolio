@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { projects, categories } from './projects.js';
 
+import { highlights, services } from './showcase.js';
+
 const escape = value => String(value).replace(/[&<>"']/g, c => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[c]);
@@ -11,6 +13,25 @@ const asset = name => {
   const digest = createHash('sha256').update(readFileSync(new URL('../public/' + name, import.meta.url))).digest('hex').slice(0, 12);
   return escape(base.replace(/\/?$/, '/') + name + '?v=' + digest);
 };
+const gallery = highlights.map(({id, name, group, field, alt, story, stack}) => `
+  <article class="showpiece" id="${escape(id)}" data-group="${escape(group)}">
+    <a class="preview" href="${asset('work/' + id + '.jpg')}" aria-label="Enlarge ${escape(name)} cover">
+      <img loading="lazy" decoding="async" width="640" height="${id === 'card-access' ? 547 : 480}" src="${asset('work/' + id + '.jpg')}" alt="${escape(alt)}">
+      <span aria-hidden="true">⤢</span>
+    </a>
+    <div class="case-copy">
+      <div class="eyebrow">${escape(field)}</div>
+      <h3>${escape(name)}</h3>
+      <p>${escape(story)}</p>
+      <div class="stack">${escape(stack)}</div>
+      ${id === 'microservices' ? '<a class="repo-link" href="https://github.com/Bilal912/cloud-native-microservices-platform">Read the source ↗</a>' : ''}
+    </div>
+  </article>`).join('');
+const offerings = services.map(({name, copy, icon, url}) => `
+  <a class="offering" href="${escape(url)}">
+    <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${escape(icon)}"/></svg>
+    <h3>${escape(name)}</h3><p>${escape(copy)}</p><span>View on Fiverr ↗</span>
+  </a>`).join('');
 const cards = projects.map(p => `
   <article class="project-card" data-category="${escape(p.category)}">
     <div class="card-top"><span class="project-number">${escape(p.number)} / PROJECT</span><span class="category">${escape(p.category)}</span></div>
@@ -39,7 +60,7 @@ const html = `<!doctype html>
   <header class="site-header">
     <div class="shell nav">
       <a class="brand" href="#top" aria-label="Bilal Tahir home"><span class="brand-mark">BT</span><span>Bilal Tahir</span></a>
-      <nav aria-label="Main navigation"><a href="#work">Work</a><a href="#expertise">Expertise</a><a href="#about">About</a></nav>
+      <nav aria-label="Main navigation"><a href="#work">Work</a><a href="#services">Services</a><a href="#expertise">Expertise</a><a href="#about">About</a></nav>
       <a class="nav-contact" href="#contact">Get in touch <span aria-hidden="true">↗</span></a>
     </div>
   </header>
@@ -49,7 +70,7 @@ const html = `<!doctype html>
         <div class="eyebrow"><span class="status-dot"></span> CTO AT ERSTECH · LAHORE, PK</div>
         <h1 id="hero-title">Bilal Tahir<span class="accent">.</span><br><span class="hero-line">Backend &amp; cloud.</span></h1>
         <p class="hero-description">I build fintech APIs, move applications to Google Cloud and lead engineering teams from the first design review to production.</p>
-        <div class="hero-actions"><a class="primary" href="#work">Explore my work <span aria-hidden="true">↗</span></a><a class="secondary" href="https://github.com/Bilal912">GitHub profile <span aria-hidden="true">↗</span></a></div>
+        <div class="hero-actions"><a class="primary" href="#work">Explore my work <span aria-hidden="true">↗</span></a><a class="secondary" href="#services">Work with me <span aria-hidden="true">↗</span></a></div>
         <div class="hero-meta"><span>Node.js</span><span>Cloud &amp; DevOps</span><span>Technical leadership</span></div>
       </div>
       <div class="hero-art">
@@ -59,23 +80,39 @@ const html = `<!doctype html>
     </section>
     <section class="section work-section" id="work" aria-labelledby="work-title">
       <div class="shell">
-        <div class="section-heading"><div><div class="eyebrow">01 / SELECTED WORK</div><h2 id="work-title">In production</h2></div><p>Selected work from my roles in software development, infrastructure and engineering leadership.</p></div>
+        <div class="section-heading"><div><div class="eyebrow">01 / SELECTED WORK</div><h2 id="work-title">Project gallery</h2></div><p>Explore my role in each project. Select a cover for a closer look.</p></div>
+        <div class="filters gallery-controls" role="group" aria-label="Filter gallery" hidden>
+          ${['All', ...new Set(highlights.map(item => item.group))].map((group, index) => `<button type="button" data-group="${escape(group)}" aria-pressed="${index === 0}">${escape(group)}</button>`).join('')}
+        </div>
+        <span id="gallery-status" class="sr-only" role="status"></span>
+        <div class="gallery">${gallery}</div>
+        <dialog class="viewer" aria-labelledby="viewer-title">
+          <div class="viewer-tools"><h3 id="viewer-title">Project</h3><button type="button" class="close-view">Close ×</button></div>
+          <img alt="">
+          <div class="viewer-tools"><button type="button" class="prev">← Previous</button><span role="status"></span><button type="button" class="next">Next →</button></div>
+        </dialog>
+        <div class="case-heading"><div class="eyebrow">FIELD NOTES</div><h2>Engineering decisions</h2></div>
         <div class="cases">
           <article class="migration"><div class="eyebrow">GOOGLE CLOUD / MIGRATION</div><strong>13 VMs</strong><h3>Two organizations, one migration effort</h3><p>I moved virtual machines from VPS hosting to Compute Engine. I removed public SSH access, set up IAP tunnels and restricted outbound traffic with VPC firewall rules.</p></article>
           <div class="stories">
             <article><h3>Koker <small>Trading platform</small></h3><p>I integrated HTX APIs for prices, wallet balances, deposits and withdrawals. I also built the flow for placing and tracking buy and sell orders.</p></article>
-            <article><h3>LiftSplit <small>Ride sharing</small></h3><p>I wrote Android and Node.js code, deployed the server and managed the Google Play release process through client handover.</p></article>
-            <article><h3>FocusMonk <small>Productivity</small></h3><p>I worked on the Node.js, Express and MongoDB backend and managed deployments for this cross-platform app.</p></article>
+            <article><h3>Private access <small>Google Cloud</small></h3><p>I used permission groups to control who could reach the VMs. Authorized engineers could connect through IAP without leaving SSH open to the internet.</p></article>
+            <article><h3>Release coordination <small>LiftSplit</small></h3><p>As project manager, I coordinated four to five developers. I tracked tasks in Trello while also handling the application server and Play Console, so I could follow a change from the API to the mobile release.</p></article>
           </div>
         </div>
-        <h2>Public code examples</h2>
-        <div class="filters" aria-label="Filter projects" hidden>${filters}</div>
+        <div class="section-heading" id="code"><h2>Public code examples</h2><a class="repo-link" href="https://github.com/Bilal912">GitHub profile ↗</a></div>
+        <div class="filters code-controls" aria-label="Filter projects" hidden>${filters}</div>
         <p class="sr-only" id="filter-status" role="status" aria-live="polite"></p>
         <div class="project-grid">${cards}</div>
       </div>
     </section>
+    <section class="section shell" id="services" aria-labelledby="service-title">
+      <div class="section-heading"><div><div class="eyebrow">02 / FREELANCE SERVICES</div><h2 id="service-title">Work with me</h2></div><p>Choose a service for a defined task or send me a project brief on Upwork.</p></div>
+      <div class="offerings">${offerings}</div>
+      <div class="brief"><p><strong>Planning a larger project?</strong> Share your stack, the issue you want to solve and your target date.</p><a class="primary" href="https://www.upwork.com/freelancers/~01919e69039b9ae230">Discuss on Upwork ↗</a></div>
+    </section>
     <section class="section shell" id="expertise" aria-labelledby="expertise-title">
-      <div class="eyebrow">02 / CAPABILITIES</div><h2 id="expertise-title">Engineering toolkit</h2>
+      <div class="eyebrow">03 / CAPABILITIES</div><h2 id="expertise-title">Engineering toolkit</h2>
       <div class="skills-grid">
         <article><span class="skill-index">01</span><h3>Backend &amp; APIs</h3><p>Node.js, Express, TypeScript, REST APIs, PHP, Laravel and exchange integrations.</p></article>
         <article><span class="skill-index">02</span><h3>Web &amp; mobile</h3><p>JavaScript, React, Next.js, Android, Java and Google Play Console.</p></article>
@@ -86,7 +123,7 @@ const html = `<!doctype html>
       </div>
     </section>
     <section class="section about-section" id="about" aria-labelledby="about-title">
-      <div class="shell about-layout"><div><div class="eyebrow">03 / ABOUT</div><h2 id="about-title">From Android developer to CTO</h2><p class="degree">ERSTECH · Lahore, Pakistan</p><p>BS Computer Science · University of Gujrat, Lahore Campus · 2016–2020</p></div>
+      <div class="shell about-layout"><div><div class="eyebrow">04 / ABOUT</div><h2 id="about-title">From Android developer to CTO</h2><p class="degree">ERSTECH · Lahore, Pakistan</p><p>BS Computer Science · University of Gujrat, Lahore Campus · 2016–2020</p></div>
       <ol class="journey">
         <li><span>Aug 2024 – Present</span><h3>Chief Technology Officer</h3><p>I lead fintech architecture and delivery while staying hands-on with Node.js services and cloud operations.</p></li>
         <li><span>Dec 2023 – Aug 2024</span><h3>Project Manager</h3><p>I coordinated four to five developers, assigned tasks and tracked daily progress in Trello.</p></li>
@@ -97,7 +134,8 @@ const html = `<!doctype html>
     <section class="section shell" id="contact" aria-labelledby="contact-title">
       <div class="contact-panel">
         <div>
-          <div class="eyebrow">04 / CONTACT</div><h2 id="contact-title">Let's connect.</h2>
+          <div class="eyebrow">05 / CONTACT</div><h2 id="contact-title">Let's connect.</h2>
+          <p class="networks"><a href="https://www.upwork.com/freelancers/~01919e69039b9ae230">Upwork ↗</a> · <a href="https://www.fiverr.com/bilal_tahir786">Fiverr ↗</a> · <a href="https://github.com/Bilal912">GitHub ↗</a></p>
           <p><strong>Bilal Tahir</strong> · CTO &amp; Backend Engineer</p>
           <p>Email <a href="mailto:bilalt586@gmail.com">bilalt586@gmail.com</a><br>
           Phone <a href="tel:+923224479645">+92 322 4479645</a></p>

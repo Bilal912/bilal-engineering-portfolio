@@ -22,3 +22,21 @@ test('built page contains accessible navigation, project links and assets', asyn
     await readFile('dist/' + asset);
   }
 });
+
+test('gallery covers, service links and filters are included in the build', async () => {
+  const { highlights, services } = await import('../src/showcase.js');
+  const html = await readFile('dist/index.html', 'utf8');
+  const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(highlights.length, 9);
+  for (const entry of highlights) {
+    assert.ok(ids.includes(entry.id));
+    const path = 'work/' + entry.id + '.jpg';
+    assert.ok(html.includes(path + '?v='));
+    const image = await readFile('dist/' + path);
+    assert.equal(image.readUInt16BE(0), 0xffd8);
+  }
+  assert.equal(services.length, 4);
+  for (const service of services) assert.ok(html.includes(service.url));
+  for (const group of ['gallery-controls', 'code-controls']) assert.ok(html.includes(group));
+});

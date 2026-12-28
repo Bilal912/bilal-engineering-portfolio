@@ -1,4 +1,4 @@
-const controls = document.querySelector('.filters');
+const controls = document.querySelector('.code-controls');
 const cards = [...document.querySelectorAll('.project-card')];
 const status = document.querySelector('#filter-status');
 if (controls && cards.length) {
@@ -9,7 +9,8 @@ if (controls && cards.length) {
     const filter = button.dataset.filter;
     controls.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
     cards.forEach(card => { card.hidden = filter !== 'All' && card.dataset.category !== filter; });
-    status.textContent = `${cards.filter(card => !card.hidden).length} projects shown.`;
+    const count = cards.filter(card => !card.hidden).length;
+    status.textContent = count + (count === 1 ? ' project shown.' : ' projects shown.');
   });
 }
 
@@ -17,7 +18,7 @@ if (controls && cards.length) {
 // Reveal off-screen cards once. Leave content visible without motion or observer support.
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 if ('IntersectionObserver' in window && !motionPreference.matches) {
-  const targets = [...document.querySelectorAll('.project-card, .skills-grid article, .journey li, .stories article, .migration')];
+  const targets = [...document.querySelectorAll('.project-card, .skills-grid article, .journey li, .stories article, .migration, .showpiece, .offering')];
   const observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
@@ -57,4 +58,48 @@ if (motionButton && diagram) {
     diagram.style.setProperty('--ry', ((e.clientX - rect.left) / rect.width - 0.5) * 18 + 'deg');
   });
   diagram.addEventListener('pointerleave', () => diagram.removeAttribute('style'));
+}
+
+const galleryControls = document.querySelector('.gallery-controls');
+const pieces = Array.from(document.querySelectorAll('.showpiece'));
+const viewer = document.querySelector('.viewer');
+const galleryStatus = document.getElementById('gallery-status');
+if (galleryControls && pieces.length) {
+  galleryControls.hidden = false;
+  galleryControls.addEventListener('click', event => {
+    const choice = event.target.closest('button[data-group]');
+    if (!choice) return;
+    galleryControls.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === choice)));
+    pieces.forEach(item => {
+      item.hidden = choice.dataset.group !== 'All' && item.dataset.group !== choice.dataset.group;
+    });
+    galleryStatus.textContent = pieces.filter(item => !item.hidden).length + ' projects in gallery.';
+  });
+}
+if (viewer && viewer.showModal) {
+  let index = 0;
+  let visible = [];
+  const show = position => {
+    index = (position + visible.length) % visible.length;
+    const piece = visible[index];
+    const image = piece.querySelector('img');
+    viewer.querySelector('img').src = image.src;
+    viewer.querySelector('img').alt = image.alt;
+    viewer.querySelector('h3').textContent = piece.querySelector('h3').textContent;
+    viewer.querySelector('[role=status]').textContent = (index + 1) + ' / ' + visible.length;
+  };
+  pieces.forEach(piece => piece.querySelector('.preview').addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    visible = pieces.filter(item => !item.hidden);
+    show(visible.indexOf(piece));
+    viewer.showModal();
+  }));
+  viewer.querySelector('.prev').onclick = () => show(index - 1);
+  viewer.querySelector('.next').onclick = () => show(index + 1);
+  viewer.querySelector('.close-view').onclick = () => viewer.close();
+  viewer.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft') show(index - 1);
+    if (event.key === 'ArrowRight') show(index + 1);
+  });
 }
