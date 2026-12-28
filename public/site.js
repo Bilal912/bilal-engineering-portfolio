@@ -17,7 +17,7 @@ if (controls && cards.length) {
 // Reveal off-screen cards once. Leave content visible without motion or observer support.
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 if ('IntersectionObserver' in window && !motionPreference.matches) {
-  const targets = [...document.querySelectorAll('.project-card, .skills-grid article')];
+  const targets = [...document.querySelectorAll('.project-card, .skills-grid article, .journey li, .stories article, .migration')];
   const observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
@@ -35,4 +35,26 @@ if ('IntersectionObserver' in window && !motionPreference.matches) {
     observer.disconnect();
     targets.forEach(target => target.classList.remove('motion-reveal', 'is-pending'));
   });
+}
+
+const motionButton = document.querySelector('.art-live[hidden]');
+const diagram = document.querySelector('.scene');
+if (motionButton && diagram) {
+  const syncMotion = () => {
+    motionButton.hidden = motionPreference.matches;
+    motionButton.textContent = document.body.classList.contains('paused') ? 'Play motion' : 'Pause motion';
+  };
+  motionButton.addEventListener('click', () => {
+    document.body.classList.toggle('paused');
+    syncMotion();
+  });
+  syncMotion();
+  motionPreference.addEventListener('change', syncMotion);
+  diagram.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || motionPreference.matches || document.body.classList.contains('paused')) return;
+    const rect = diagram.getBoundingClientRect();
+    diagram.style.setProperty('--rx', (0.5 - (e.clientY - rect.top) / rect.height) * 16 + 'deg');
+    diagram.style.setProperty('--ry', ((e.clientX - rect.left) / rect.width - 0.5) * 18 + 'deg');
+  });
+  diagram.addEventListener('pointerleave', () => diagram.removeAttribute('style'));
 }
