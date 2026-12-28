@@ -1,11 +1,16 @@
 import { mkdir, cp, writeFile, rm } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { projects, categories } from './projects.js';
 
 const escape = value => String(value).replace(/[&<>"']/g, c => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[c]);
 const base = process.env.SITE_BASE || './';
-const asset = name => escape(base.replace(/\/?$/, '/') + name);
+const asset = name => {
+  const digest = createHash('sha256').update(readFileSync(new URL('../public/' + name, import.meta.url))).digest('hex').slice(0, 12);
+  return escape(base.replace(/\/?$/, '/') + name + '?v=' + digest);
+};
 const cards = projects.map(p => `
   <article class="project-card" data-category="${escape(p.category)}">
     <div class="card-top"><span class="project-number">${escape(p.number)} / PROJECT</span><span class="category">${escape(p.category)}</span></div>
