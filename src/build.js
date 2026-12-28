@@ -73,7 +73,7 @@ const html = `<!doctype html>
       <div><p>I'm Bilal Tahir, a CTO based in Pakistan with a background in full-stack development, backend systems and infrastructure operations.</p><p>I focus on clear service boundaries, maintainable code and deployment workflows teams can operate confidently.</p></div></div>
     </section>
     <section class="section shell" id="contact" aria-labelledby="contact-title">
-      <div class="contact-panel"><div><div class="eyebrow">04 / CONTACT</div><h2 id="contact-title">Let's connect.</h2><p>For engineering collaborations and consulting discussions, visit my GitHub profile.</p></div><a class="primary" href="https://github.com/Bilal912">Visit GitHub <span aria-hidden="true">↗</span></a></div>
+      <div class="contact-panel"><div><div class="eyebrow">04 / CONTACT</div><h2 id="contact-title">Let's connect.</h2><p>For engineering collaborations and consulting discussions, connect with me on LinkedIn.</p></div><div class="hero-actions"><a class="primary" href="https://www.linkedin.com/in/bilal-tahir-78034b179/">Connect on LinkedIn <span aria-hidden="true">↗</span></a><a class="secondary" href="https://github.com/Bilal912">GitHub <span aria-hidden="true">↗</span></a></div></div>
     </section>
   </main>
   <footer class="shell footer"><span>Bilal Tahir · Engineering Portfolio</span><a href="#top">Back to top ↑</a></footer>
