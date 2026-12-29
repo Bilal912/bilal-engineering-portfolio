@@ -60,6 +60,7 @@ if (viewer && viewer.showModal) {
 }
 
 // Motion enhances the rendered document. No content waits for JavaScript to appear.
+const compactScreen = window.matchMedia('(max-width: 760px)');
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 const motionButton = document.querySelector('.art-live');
 const diagram = document.querySelector('.scene');
@@ -85,7 +86,7 @@ function paintScroll() {
   const nearby = bounds.top < height && bounds.bottom > 0;
   const positions = nearby ? steps.map(step => step.getBoundingClientRect()) : [];
   progress.style.transform = 'scaleX(' + clamp(window.scrollY / Math.max(1, maxScroll)) + ')';
-  if (window.scrollY < height + 800) {
+  if (!compactScreen.matches && window.scrollY < height + 800) {
     identity.style.setProperty('--turn', Math.min(200, window.scrollY * .26) + 'deg');
     identity.style.setProperty('--drift', Math.min(75, window.scrollY * .12) + 'px');
   }

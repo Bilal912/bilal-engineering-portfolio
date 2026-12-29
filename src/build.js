@@ -90,9 +90,12 @@ const html = `<!doctype html>
             </g>
           </svg>
         </div>
-        <img class="portrait" alt="Bilal Tahir" width="1024" height="1024" src="${asset('bilal.webp')}" fetchpriority="high">
+        <img class="portrait" alt="Bilal Tahir" width="1024" height="1024"
+          src="${asset('bilal-640.webp')}"
+          srcset="${asset('bilal-320.webp')} 320w, ${asset('bilal-640.webp')} 640w, ${asset('bilal.webp')} 1024w"
+          sizes="(max-width: 760px) 190px, (max-width: 1000px) 34vw, 390px" decoding="async" fetchpriority="high">
         <span class="satellite first" aria-hidden="true">&lt;/&gt; Node.js</span>
-        <span class="satellite last" aria-hidden="true"><svg width="22" height="18" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M7 17a5 5 0 110-10 6 6 0 0112 2 4 4 0 010 8Z"/></svg> Cloud</span>
+        <span class="satellite last" aria-hidden="true"><svg width="22" height="18" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M7 17a5 5 0 110-10 6 6 0 0112 2 4 4 0 010 8Z"/></svg> Google Cloud</span>
       </div>
     </section>
     <section class="section work-section" id="work" aria-labelledby="work-title">
