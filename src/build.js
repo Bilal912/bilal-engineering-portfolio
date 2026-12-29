@@ -70,7 +70,7 @@ const html = `<!doctype html>
       <div class="hero-copy">
         <div class="eyebrow"><span class="status-dot"></span> CTO AT ERSTECH · LAHORE, PK</div>
         <h1 id="hero-title">Bilal Tahir<span class="accent">.</span><br><span class="hero-line">Backend &amp; cloud.</span></h1>
-        <p class="hero-description">I build fintech APIs, move applications to Google Cloud and lead engineering teams from the first design review to production.</p>
+        <p class="hero-description">I lead engineering teams of approximately 20–30 people, oversee delivery across a cumulative portfolio of 30–40 projects and stay hands-on with fintech APIs and Google Cloud.</p>
         <div class="hero-actions"><a class="primary" href="#work">Explore my work <span aria-hidden="true">↗</span></a><a class="secondary" href="#services">Work with me <span aria-hidden="true">↗</span></a></div>
         <div class="hero-meta"><span>Node.js</span><span>Cloud &amp; DevOps</span><span>Technical leadership</span></div>
       </div>
@@ -124,6 +124,11 @@ const html = `<!doctype html>
           </div>
         </section>
         <div class="case-heading"><div class="eyebrow">FIELD NOTES</div><h2>Engineering decisions</h2></div>
+        <div class="leadership-stats" aria-label="Leadership at a glance">
+          <article><strong>20–30</strong><span>Engineering team members</span></article>
+          <article><strong>~15</strong><span>Direct reports</span></article>
+          <article><strong>~30–40</strong><span>Projects overseen cumulatively</span></article>
+        </div>
         <div class="cases">
           <article class="migration"><div class="eyebrow">GOOGLE CLOUD / MIGRATION</div><strong>13 VMs</strong><h3>Two organizations, one migration effort</h3><p>I moved virtual machines from VPS hosting to Compute Engine. I removed public SSH access, set up IAP tunnels and restricted outbound traffic with VPC firewall rules.</p></article>
           <div class="stories">
@@ -157,11 +162,20 @@ const html = `<!doctype html>
     <section class="section about-section" id="about" aria-labelledby="about-title">
       <div class="shell about-layout"><div><div class="eyebrow">04 / ABOUT</div><h2 id="about-title">From Android developer to CTO</h2><p class="degree">ERSTECH · Lahore, Pakistan</p><p>BS Computer Science · University of Gujrat, Lahore Campus · 2016–2020</p></div>
       <ol class="journey">
-        <li><span>Aug 2024 – Present</span><h3>Chief Technology Officer</h3><p>I lead fintech architecture and delivery while staying hands-on with Node.js services and cloud operations.</p></li>
+        <li><span>Aug 2024 – Present</span><h3>Chief Technology Officer</h3><p>I guide technical strategy, architecture and delivery across approximately 30–40 projects over time. I lead 20–30 people, with around 15 direct reports and other staff managed through technical leads. I also contributed to Node.js runtime secret loading and coordinated KMS integration.</p></li>
         <li><span>Dec 2023 – Aug 2024</span><h3>Project Manager</h3><p>I coordinated four to five developers, assigned tasks and tracked daily progress in Trello.</p></li>
         <li><span>Feb 2022 – Nov 2023</span><h3>MERN Stack Developer</h3><p>I built Express APIs with MongoDB, tested them against React interfaces and deployed applications on Linux.</p></li>
-        <li><span>Nov 2019 – Feb 2022</span><h3>Android Developer</h3><p>I started as an intern, joined full-time in February 2020 and began contributing to Node.js services in 2021.</p></li>
+        <li><span>Nov 2019 – Feb 2022</span><h3>Android Developer</h3><p>I joined as an intern in November 2019, became a full-time Android developer in February 2020 and began contributing to Node.js services in 2021.</p></li>
       </ol></div>
+    </section>
+    <section class="section shell" id="android-work" aria-labelledby="android-title">
+      <div class="eyebrow">EARLIER WORK / ANDROID</div>
+      <h2 id="android-title">Mobile applications</h2>
+      <div class="skills-grid">
+        <article><h3>Shopping &amp; marketplaces</h3><p>Home Mall and J6 Stores supported shopping. Zee Classified supported buying and selling through a marketplace.</p></article>
+        <article><h3>Reservations &amp; appointments</h3><p>GT Bus handled reservations. Doctor App and Book My Teacher focused on appointment and teacher booking.</p></article>
+        <article><h3>Job Clover</h3><p>My final-year Android project connected job seekers with employers.</p></article>
+      </div>
     </section>
     <section class="section shell" id="contact" aria-labelledby="contact-title">
       <div class="contact-panel">
