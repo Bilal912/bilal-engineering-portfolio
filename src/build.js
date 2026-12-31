@@ -71,7 +71,7 @@ const html = `<!doctype html>
         <div class="eyebrow"><span class="status-dot"></span> CTO AT ERSTECH · LAHORE, PK</div>
         <h1 id="hero-title">Bilal Tahir<span class="accent">.</span><br><span class="hero-line">Backend &amp; cloud.</span></h1>
         <p class="hero-description">I lead engineering teams of approximately 20–30 people, oversee delivery across a cumulative portfolio of 30–40 projects and stay hands-on with fintech APIs and Google Cloud.</p>
-        <div class="hero-actions"><a class="primary" href="#work">Explore my work <span aria-hidden="true">↗</span></a><a class="secondary" href="#services">Work with me <span aria-hidden="true">↗</span></a></div>
+        <div class="hero-actions"><a class="primary" href="#work">Explore my work <span aria-hidden="true">↗</span></a><a class="secondary" href="#hiring">Hiring? Contact me <span aria-hidden="true">↗</span></a></div>
         <div class="hero-meta"><span>Node.js</span><span>Cloud &amp; DevOps</span><span>Technical leadership</span></div>
       </div>
       <div class="identity">
@@ -150,6 +150,10 @@ const html = `<!doctype html>
       <div class="section-heading"><div><div class="eyebrow">02 / FREELANCE SERVICES</div><h2 id="service-title">Work with me</h2></div><p>Choose a service for a defined task or send me a project brief on Upwork.</p></div>
       <div class="offerings">${offerings}</div>
       <div class="brief"><p><strong>Planning a larger project?</strong> Share your stack, the issue you want to solve and your target date.</p><a class="primary" href="https://www.upwork.com/freelancers/~01919e69039b9ae230">Discuss on Upwork ↗</a></div>
+    </section>
+    <section class="section shell" id="hiring" aria-labelledby="hiring-title">
+      <div class="section-heading"><div><div class="eyebrow">CAREER OPPORTUNITIES</div><h2 id="hiring-title">For recruiters and hiring teams</h2></div><p>I’m interested in remote backend, DevOps and cloud engineering roles, including focused consulting and part-time engagements.</p></div>
+      <div class="brief"><p><strong>Have a relevant role?</strong> Share the responsibilities, stack, working hours and compensation range.</p><div class="hero-actions"><a class="primary" href="mailto:bilalt586@gmail.com?subject=Backend%20or%20DevOps%20Opportunity">Email me ↗</a><a class="secondary" href="https://www.linkedin.com/in/bilal-tahir-78034b179/">Connect on LinkedIn ↗</a></div></div>
     </section>
     <section class="section shell" id="expertise" aria-labelledby="expertise-title">
       <div class="eyebrow">03 / CAPABILITIES</div><h2 id="expertise-title">Engineering toolkit</h2>
